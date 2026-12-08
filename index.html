@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!--#BLOC:html:meta-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="description" content="Bexe">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="tstt">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<!--#FIN:html:meta-->
+<!--#BLOC:html:titre-->
+<title>tstt</title>
+<!--#FIN:html:titre-->
+<style>
+/*#BLOC:css:variables*/
+:root {
+  --bleu: #4f8cff;
+  --fond: #e8eff9;
+  --blanc: #ffffff;
+  --texte: #1c2433;
+  --discret: #6b7689;
+  --trait: #cfdae9;
+  --rayon: 18px;
+}
+/*#FIN:css:variables*/
+
+/*#BLOC:css:base*/
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html, body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+button, input {
+  font: inherit;
+}
+/*#FIN:css:base*/
+
+/*#BLOC:css:mise-en-page*/
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.ecran {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.ecran.actif {
+  display: flex;
+}
+/*#FIN:css:mise-en-page*/
+
+/*#BLOC:css:entete*/
+.ecran h1 {
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+.logo {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 16px;
+  margin-bottom: 16px;
+  background: none;
+  border: none;
+  color: var(--bleu);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.logo svg {
+  display: block;
+  height: 44px;
+  width: auto;
+  pointer-events: none;
+}
+/*#FIN:css:entete*/
+
+/*#BLOC:css:grille*/
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 20px;
+}
+/*#FIN:css:grille*/
+/*#BLOC:css:vues*/
+.zone-vues {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 60vh;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.vue {
+  display: none;
+  flex: 1;
+}
+.vue.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+/*#FIN:css:vues*/
+
+/*#BLOC:css:carte*/
+.carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.carte-appel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--rayon);
+}
+.carte-appel:active .photo {
+  transform: scale(0.96);
+}
+.carte-nom {
+  font-size: 18px;
+  font-weight: 700;
+}
+/*#FIN:css:carte*/
+
+/*#BLOC:css:photo*/
+.photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid var(--trait);
+  background: var(--blanc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 40px;
+  font-weight: 300;
+  color: var(--bleu);
+  transition: transform 0.15s ease;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo.vide {
+  font-size: 15px;
+  color: var(--discret);
+}
+/*#FIN:css:photo*/
+/*#BLOC:css:cylindre*/
+.cylindre-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 40px;
+}
+.cylindre {
+  position: relative;
+  width: 170px;
+  height: 320px;
+  border: 1px solid rgba(79, 140, 255, 0.35);
+  border-radius: 85px / 26px;
+  background: rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.cylindre-remplissage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  background: rgba(79, 140, 255, 0.22);
+  transition: height 0.6s ease;
+}
+.cylindre-texte {
+  position: relative;
+  margin: 0;
+  padding: 0 16px 22px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--texte);
+}
+.cylindre-delai {
+  margin: 0;
+  color: var(--discret);
+  font-size: 15px;
+}
+/*#FIN:css:cylindre*/
+
+
+
+
+/*#BLOC:css:feuille*/
+.feuille-fond {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 36, 51, 0.25);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 20;
+}
+.feuille-fond.ouverte {
+  display: flex;
+}
+.feuille {
+  background: var(--blanc);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--trait);
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.feuille-titre {
+  font-size: 20px;
+  font-weight: 300;
+  margin: 0 0 24px;
+  text-align: center;
+}
+/*#FIN:css:feuille*/
+
+/*#BLOC:css:formulaire*/
+.photo-champ {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 22px;
+  cursor: pointer;
+}
+.photo-champ input {
+  display: none;
+}
+.champ {
+  display: block;
+  margin-bottom: 18px;
+}
+.champ span {
+  display: block;
+  font-size: 14px;
+  color: var(--discret);
+  margin-bottom: 6px;
+}
+.champ input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 17px;
+  background: var(--blanc);
+  color: var(--texte);
+}
+.champ input:focus {
+  outline: none;
+  border-color: var(--bleu);
+}
+/*#FIN:css:formulaire*/
+
+/*#BLOC:css:boutons*/
+.boutons {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.btn {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--trait);
+  background: var(--blanc);
+  color: var(--texte);
+  font-size: 16px;
+  cursor: pointer;
+}
+.btn-principal {
+  background: var(--bleu);
+  border-color: var(--bleu);
+  color: var(--blanc);
+}
+.btn-supprimer {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: var(--discret);
+  font-size: 15px;
+  cursor: pointer;
+}
+.btn-supprimer[hidden] {
+  display: none;
+}
+/*#FIN:css:boutons*/
+
+/*#BLOC:css:reglages*/
+.admin-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.btn-retour {
+  min-height: 44px;
+  padding: 0 8px 0 0;
+  background: none;
+  border: none;
+  color: var(--bleu);
+  font-size: 16px;
+  cursor: pointer;
+}
+.reglages-bloc {
+  border-top: 1px solid var(--trait);
+  padding-top: 20px;
+  margin-bottom: 8px;
+}
+.reglages-bloc p {
+  color: var(--discret);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+.reglages-bloc .btn {
+  width: 100%;
+  margin-top: 12px;
+}
+.admin-section {
+  margin-top: 28px;
+}
+.admin-titre {
+  font-size: 13px;
+  color: var(--discret);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0 0 8px;
+}
+.admin-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--trait);
+}
+.admin-ligne .info {
+  flex: 1;
+  min-width: 0;
+}
+.admin-ligne .info strong {
+  display: block;
+  font-weight: 600;
+  font-size: 17px;
+}
+.admin-ligne .info span {
+  font-size: 14px;
+  color: var(--discret);
+}
+.admin-ligne button {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: none;
+  color: var(--bleu);
+  font-size: 15px;
+  cursor: pointer;
+}
+.btn-ajout-admin {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  background: none;
+  border: 1px dashed var(--bleu);
+  border-radius: 12px;
+  color: var(--bleu);
+  font-size: 16px;
+  cursor: pointer;
+}
+/*#FIN:css:reglages*/
+
+/*#BLOC:css:toast*/
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--texte);
+  color: var(--blanc);
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 30;
+  white-space: nowrap;
+}
+.toast.visible {
+  opacity: 1;
+}
+/*#FIN:css:toast*/
+</style>
+<meta property="og:title" content="tstt">
+<meta name="twitter:title" content="tstt">
+<meta name="application-name" content="tstt">
+<meta property="og:description" content="Bexe">
+<meta name="twitter:description" content="Bexe">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
+<meta property="og:image" content="https://mekeirish.github.io/tstt/icon.png">
+<meta name="twitter:image" content="https://mekeirish.github.io/tstt/icon.png">
+<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://mekeirish.github.io/tstt/">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-640x1136.png">
+</head>
+<body>
+<div id="app">
+
+<!--#BLOC:html:ecran-accueil-->
+<section id="ecran-accueil" class="ecran actif">
+  <button id="logo" class="logo" aria-label="Big, maintenir pour l’administration">
+    <svg viewBox="0 0 150 56" aria-hidden="true">
+      <text x="0" y="44" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="48" font-weight="300" fill="currentColor">Big</text>
+      <circle cx="136" cy="12" r="5" fill="currentColor"/>
+    </svg>
+  </button>
+  <div id="zone-vues" class="zone-vues">
+    <div id="vue-contacts" class="vue active">
+      <main id="grille" class="grille"></main>
+    </div>
+    <div id="vue-rappel" class="vue">
+      <div class="cylindre-zone">
+        <div class="cylindre">
+          <div id="cylindre-remplissage" class="cylindre-remplissage"></div>
+          <p id="cylindre-nom" class="cylindre-texte"></p>
+        </div>
+        <p id="cylindre-delai" class="cylindre-delai"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<!--#FIN:html:ecran-accueil-->
+
+<!--#BLOC:html:ecran-reglages-->
+<section id="ecran-reglages" class="ecran">
+  <div class="admin-entete">
+    <button id="btn-retour" class="btn-retour">‹ Retour</button>
+    <h1>Administration</h1>
+  </div>
+  <div class="reglages-bloc">
+    <p id="etat-notifs"></p>
+    <button id="btn-notifs" class="btn btn-principal">Activer les notifications</button>
+  </div>
+  <section class="admin-section">
+    <p class="admin-titre">Proches</p>
+    <div id="liste-proches"></div>
+    <button id="btn-ajout-proche" class="btn-ajout-admin">+ Ajouter un proche</button>
+  </section>
+  <section class="admin-section">
+    <p class="admin-titre">Rappels</p>
+    <div id="liste-rappels"></div>
+    <button id="btn-ajout-rappel" class="btn-ajout-admin">+ Ajouter un rappel</button>
+  </section>
+</section>
+<!--#FIN:html:ecran-reglages-->
+
+</div>
+
+<!--#BLOC:html:feuille-->
+<div id="feuille" class="feuille-fond">
+  <div class="feuille">
+    <h2 id="feuille-titre" class="feuille-titre">Ajouter un proche</h2>
+    <label class="photo-champ">
+      <div id="apercu-photo" class="photo vide">+ Photo</div>
+      <input id="champ-photo" type="file" accept="image/*">
+    </label>
+    <label class="champ">
+      <span>Prénom</span>
+      <input id="champ-nom" type="text" autocomplete="off">
+    </label>
+    <label class="champ">
+      <span>Numéro de téléphone</span>
+      <input id="champ-tel" type="tel" autocomplete="off">
+    </label>
+    <div class="boutons">
+      <button id="btn-annuler" class="btn">Annuler</button>
+      <button id="btn-enregistrer" class="btn btn-principal">Enregistrer</button>
+    </div>
+    <button id="btn-supprimer" class="btn-supprimer" hidden>Supprimer ce proche</button>
+  </div>
+</div>
+<!--#FIN:html:feuille-->
+<!--#BLOC:html:feuille-rappel-->
+<div id="feuille-rappel" class="feuille-fond">
+  <div class="feuille">
+    <h2 id="feuille-rappel-titre" class="feuille-titre">Ajouter un rappel</h2>
+    <label class="champ">
+      <span>Nom du rappel</span>
+      <input id="champ-rappel-nom" type="text" autocomplete="off">
+    </label>
+    <label class="champ">
+      <span>Date</span>
+      <input id="champ-rappel-date" type="date">
+    </label>
+    <label class="champ">
+      <span>Heure</span>
+      <input id="champ-rappel-heure" type="time">
+    </label>
+    <div class="boutons">
+      <button id="btn-rappel-annuler" class="btn">Annuler</button>
+      <button id="btn-rappel-enregistrer" class="btn btn-principal">Enregistrer</button>
+    </div>
+    <button id="btn-rappel-supprimer" class="btn-supprimer" hidden>Supprimer ce rappel</button>
+  </div>
+</div>
+<!--#FIN:html:feuille-rappel-->
+
+
+<!--#BLOC:html:toast-->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!--#FIN:html:toast-->
+
+<script>
+/*#BLOC:const:CONFIG*/
+const CONFIG = {
+  cleProches: 'big-proches',
+  cleRappels: 'big-rappels',
+  cleReglages: 'big-reglages'
+};
+/*#FIN:const:CONFIG*/
+
+/*#BLOC:const:EXEMPLES*/
+const EXEMPLES = [
+  { id: 'ex1', nom: 'Thomas', tel: '+32470000001', photo: '' },
+  { id: 'ex2', nom: 'Julien', tel: '+32470000002', photo: '' },
+  { id: 'ex3', nom: 'Marc', tel: '+32470000003', photo: '' }
+];
+/*#FIN:const:EXEMPLES*/
+/*#BLOC:fn:exemplesRappels*/
+function exemplesRappels() {
+  const maintenant = Date.now();
+  const heure = 3600000;
+  return [
+    { id: 'r1', nom: 'Appeler Thomas', cree: maintenant - 2 * heure, echeance: maintenant + 2 * heure, notifie: false },
+    { id: 'r2', nom: 'Appeler Julien', cree: maintenant - 4 * heure, echeance: maintenant + 26 * heure, notifie: false }
+  ];
+}
+/*#FIN:fn:exemplesRappels*/
+
+/*#BLOC:var:etat*/
+let proches = [];
+let rappels = [];
+let reglages = { actif: false };
+let idEdition = null;
+let idRappelEdition = null;
+let photoTemp = '';
+let vueActive = 'contacts';
+/*#FIN:var:etat*/
+
+/*#BLOC:fn:chargerDonnees*/
+function chargerDonnees() {
+  try {
+    const brut = localStorage.getItem(CONFIG.cleProches);
+    proches = brut ? JSON.parse(brut) : EXEMPLES.map(e => ({ ...e }));
+  } catch (erreur) {
+    proches = EXEMPLES.map(e => ({ ...e }));
+  }
+  try {
+    const brut = localStorage.getItem(CONFIG.cleRappels);
+    rappels = brut ? JSON.parse(brut) : exemplesRappels();
+  } catch (erreur) {
+    rappels = exemplesRappels();
+  }
+  try {
+    const brut = localStorage.getItem(CONFIG.cleReglages);
+    reglages = brut ? JSON.parse(brut) : { actif: false };
+  } catch (erreur) {
+    reglages = { actif: false };
+  }
+}
+/*#FIN:fn:chargerDonnees*/
+
+/*#BLOC:fn:sauverDonnees*/
+function sauverDonnees() {
+  try {
+    localStorage.setItem(CONFIG.cleProches, JSON.stringify(proches));
+    localStorage.setItem(CONFIG.cleRappels, JSON.stringify(rappels));
+    localStorage.setItem(CONFIG.cleReglages, JSON.stringify(reglages));
+  } catch (erreur) {
+    afficherToast('Espace de stockage plein');
+  }
+}
+/*#FIN:fn:sauverDonnees*/
+
+/*#BLOC:fn:afficherToast*/
+let minuteurToast = null;
+
+function afficherToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(() => toast.classList.remove('visible'), 2200);
+}
+/*#FIN:fn:afficherToast*/
+/*#BLOC:fn:supprimerRappel*/
+function supprimerRappel() {
+  if (!idRappelEdition) return;
+  if (!confirm('Supprimer ce rappel ?')) return;
+  rappels = rappels.filter(r => r.id !== idRappelEdition);
+  sauverDonnees();
+  rendreAdmin();
+  fermerFeuilleRappel();
+  afficherToast('Supprimé');
+}
+/*#FIN:fn:supprimerRappel*/
+/*#BLOC:fn:sauverRappel*/
+function sauverRappel() {
+  const nom = document.getElementById('champ-rappel-nom').value.trim();
+  const date = document.getElementById('champ-rappel-date').value;
+  const heure = document.getElementById('champ-rappel-heure').value;
+  if (!nom || !date || !heure) {
+    afficherToast('Indique le nom, la date et l’heure');
+    return;
+  }
+  const [annee, mois, jour] = date.split('-').map(Number);
+  const [h, m] = heure.split(':').map(Number);
+  const echeance = new Date(annee, mois - 1, jour, h, m).getTime();
+  if (idRappelEdition) {
+    const rappel = rappels.find(r => r.id === idRappelEdition);
+    if (rappel) {
+      rappel.nom = nom;
+      rappel.echeance = echeance;
+      rappel.notifie = false;
+    }
+  } else {
+    rappels.push({ id: 'r' + Date.now(), nom: nom, cree: Date.now(), echeance: echeance, notifie: false });
+  }
+  sauverDonnees();
+  rendreAdmin();
+  fermerFeuilleRappel();
+  afficherToast('Enregistré');
+}
+/*#FIN:fn:sauverRappel*/
+/*#BLOC:fn:fermerFeuilleRappel*/
+function fermerFeuilleRappel() {
+  document.getElementById('feuille-rappel').classList.remove('ouverte');
+  idRappelEdition = null;
+}
+/*#FIN:fn:fermerFeuilleRappel*/
+/*#BLOC:fn:ouvrirFeuilleRappel*/
+function ouvrirFeuilleRappel(id) {
+  idRappelEdition = id || null;
+  const rappel = id ? rappels.find(r => r.id === id) : null;
+  const echeance = new Date(rappel ? rappel.echeance : Date.now() + 3600000);
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('feuille-rappel-titre').textContent = rappel ? 'Modifier le rappel' : 'Ajouter un rappel';
+  document.getElementById('champ-rappel-nom').value = rappel ? rappel.nom : '';
+  document.getElementById('champ-rappel-date').value =
+    echeance.getFullYear() + '-' + pad(echeance.getMonth() + 1) + '-' + pad(echeance.getDate());
+  document.getElementById('champ-rappel-heure').value = pad(echeance.getHours()) + ':' + pad(echeance.getMinutes());
+  document.getElementById('btn-rappel-supprimer').hidden = !rappel;
+  document.getElementById('feuille-rappel').classList.add('ouverte');
+}
+/*#FIN:fn:ouvrirFeuilleRappel*/
+/*#BLOC:fn:verifierRappels*/
+function verifierRappels() {
+  const maintenant = Date.now();
+  let modifie = false;
+  if (reglages.actif && 'Notification' in window && Notification.permission === 'granted') {
+    rappels.forEach(rappel => {
+      if (!rappel.notifie && rappel.echeance <= maintenant) {
+        new Notification('Big', { body: rappel.nom });
+        rappel.notifie = true;
+        modifie = true;
+      }
+    });
+  }
+  if (modifie) sauverDonnees();
+  afficherVue();
+}
+/*#FIN:fn:verifierRappels*/
+/*#BLOC:fn:initialiserAppuiLong*/
+function initialiserAppuiLong() {
+  const logo = document.getElementById('logo');
+  let minuteur = null;
+  const annuler = () => clearTimeout(minuteur);
+  logo.addEventListener('pointerdown', () => {
+    minuteur = setTimeout(() => {
+      minuteur = null;
+      afficherEcran('admin');
+    }, 800);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(type => logo.addEventListener(type, annuler));
+  logo.addEventListener('click', evenement => evenement.preventDefault());
+  logo.addEventListener('contextmenu', evenement => evenement.preventDefault());
+}
+/*#FIN:fn:initialiserAppuiLong*/
+/*#BLOC:fn:initialiserSwipe*/
+function initialiserSwipe() {
+  const zone = document.getElementById('zone-vues');
+  let departX = 0;
+  let departY = 0;
+  zone.addEventListener('pointerdown', evenement => {
+    departX = evenement.clientX;
+    departY = evenement.clientY;
+  });
+  zone.addEventListener('pointerup', evenement => {
+    const dx = evenement.clientX - departX;
+    const dy = evenement.clientY - departY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      basculerVue();
+    }
+  });
+}
+/*#FIN:fn:initialiserSwipe*/
+/*#BLOC:fn:basculerVue*/
+function basculerVue() {
+  if (!prochainRappel()) {
+    vueActive = 'contacts';
+  } else {
+    vueActive = vueActive === 'contacts' ? 'rappel' : 'contacts';
+  }
+  afficherVue();
+}
+/*#FIN:fn:basculerVue*/
+/*#BLOC:fn:afficherVue*/
+function afficherVue() {
+  const montrerRappel = vueActive === 'rappel' && prochainRappel() !== null;
+  if (!montrerRappel) vueActive = 'contacts';
+  document.getElementById('vue-contacts').classList.toggle('active', !montrerRappel);
+  document.getElementById('vue-rappel').classList.toggle('active', montrerRappel);
+  if (montrerRappel) rendreRappel();
+}
+/*#FIN:fn:afficherVue*/
+/*#BLOC:fn:rendreRappel*/
+function rendreRappel() {
+  const rappel = prochainRappel();
+  const remplissage = document.getElementById('cylindre-remplissage');
+  const nom = document.getElementById('cylindre-nom');
+  const delai = document.getElementById('cylindre-delai');
+  if (!rappel) {
+    remplissage.style.height = '0%';
+    nom.textContent = '';
+    delai.textContent = '';
+    return;
+  }
+  const maintenant = Date.now();
+  const total = Math.max(rappel.echeance - (rappel.cree || maintenant), 1);
+  const restant = Math.max(rappel.echeance - maintenant, 0);
+  const pourcent = Math.min(100, Math.max(0, (restant / total) * 100));
+  remplissage.style.height = pourcent + '%';
+  nom.textContent = rappel.nom;
+  delai.textContent = 'Dans ' + formaterDelai(restant);
+}
+/*#FIN:fn:rendreRappel*/
+/*#BLOC:fn:prochainRappel*/
+function prochainRappel() {
+  const maintenant = Date.now();
+  const futurs = rappels
+    .filter(rappel => rappel.echeance > maintenant)
+    .sort((a, b) => a.echeance - b.echeance);
+  return futurs.length ? futurs[0] : null;
+}
+/*#FIN:fn:prochainRappel*/
+/*#BLOC:fn:formaterDelai*/
+function formaterDelai(ms) {
+  const minutes = Math.round(ms / 60000);
+  if (minutes < 60) return minutes + ' min';
+  const heures = Math.floor(minutes / 60);
+  const resteMinutes = minutes % 60;
+  if (heures < 24) return heures + ' h ' + resteMinutes + ' min';
+  const jours = Math.floor(heures / 24);
+  return jours + ' j ' + (heures % 24) + ' h';
+}
+/*#FIN:fn:formaterDelai*/
+/*#BLOC:fn:formaterEcheance*/
+function formaterEcheance(echeance) {
+  return new Date(echeance).toLocaleString('fr-BE', {
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+/*#FIN:fn:formaterEcheance*/
+/*#BLOC:fn:rappelsTries*/
+function rappelsTries() {
+  return rappels.slice().sort((a, b) => a.echeance - b.echeance);
+}
+/*#FIN:fn:rappelsTries*/
+/*#BLOC:fn:rendreAdmin*/
+function rendreAdmin() {
+  document.getElementById('etat-notifs').textContent = reglages.actif
+    ? 'Les notifications sont activées. Tu seras prévenu à l’heure de chaque rappel.'
+    : 'Les notifications sont désactivées.';
+  document.getElementById('btn-notifs').textContent = reglages.actif
+    ? 'Désactiver les notifications'
+    : 'Activer les notifications';
+
+  const listeProches = document.getElementById('liste-proches');
+  listeProches.innerHTML = '';
+  proches.forEach(proche => {
+    listeProches.appendChild(creerLigneAdmin(proche.nom, proche.tel, () => ouvrirFeuille(proche.id)));
+  });
+
+  const listeRappels = document.getElementById('liste-rappels');
+  listeRappels.innerHTML = '';
+  rappelsTries().forEach(rappel => {
+    listeRappels.appendChild(creerLigneAdmin(rappel.nom, formaterEcheance(rappel.echeance), () => ouvrirFeuilleRappel(rappel.id)));
+  });
+}
+/*#FIN:fn:rendreAdmin*/
+/*#BLOC:fn:creerLigneAdmin*/
+function creerLigneAdmin(titre, detail, action) {
+  const ligne = document.createElement('div');
+  ligne.className = 'admin-ligne';
+
+  const info = document.createElement('div');
+  info.className = 'info';
+  const nom = document.createElement('strong');
+  nom.textContent = titre;
+  const sousTitre = document.createElement('span');
+  sousTitre.textContent = detail;
+  info.append(nom, sousTitre);
+
+  const bouton = document.createElement('button');
+  bouton.textContent = 'Modifier';
+  bouton.addEventListener('click', action);
+
+  ligne.append(info, bouton);
+  return ligne;
+}
+/*#FIN:fn:creerLigneAdmin*/
+
+/*#BLOC:fn:creerCarte*/
+function creerCarte(proche) {
+  const carte = document.createElement('div');
+  carte.className = 'carte';
+
+  const appel = document.createElement('a');
+  appel.className = 'carte-appel';
+  appel.href = 'tel:' + proche.tel;
+  appel.setAttribute('aria-label', 'Appeler ' + proche.nom);
+
+  const cercle = document.createElement('div');
+  cercle.className = 'photo';
+  if (proche.photo) {
+    const image = document.createElement('img');
+    image.src = proche.photo;
+    image.alt = proche.nom;
+    cercle.appendChild(image);
+  } else {
+    cercle.textContent = proche.nom.charAt(0).toUpperCase();
+  }
+
+  const nom = document.createElement('span');
+  nom.className = 'carte-nom';
+  nom.textContent = proche.nom;
+
+  appel.append(cercle, nom);
+  carte.appendChild(appel);
+  return carte;
+}
+/*#FIN:fn:creerCarte*/
+
+/*#BLOC:fn:rendreGrille*/
+function rendreGrille() {
+  const grille = document.getElementById('grille');
+  grille.innerHTML = '';
+  proches.forEach(proche => grille.appendChild(creerCarte(proche)));
+}
+/*#FIN:fn:rendreGrille*/
+
+/*#BLOC:fn:majApercuPhoto*/
+function majApercuPhoto() {
+  const apercu = document.getElementById('apercu-photo');
+  apercu.innerHTML = '';
+  if (photoTemp) {
+    apercu.classList.remove('vide');
+    const image = document.createElement('img');
+    image.src = photoTemp;
+    image.alt = '';
+    apercu.appendChild(image);
+  } else {
+    apercu.classList.add('vide');
+    apercu.textContent = '+ Photo';
+  }
+}
+/*#FIN:fn:majApercuPhoto*/
+
+/*#BLOC:fn:ouvrirFeuille*/
+function ouvrirFeuille(id) {
+  idEdition = id || null;
+  const proche = id ? proches.find(p => p.id === id) : null;
+  document.getElementById('feuille-titre').textContent = proche ? 'Modifier le proche' : 'Ajouter un proche';
+  document.getElementById('champ-nom').value = proche ? proche.nom : '';
+  document.getElementById('champ-tel').value = proche ? proche.tel : '';
+  photoTemp = proche ? proche.photo : '';
+  majApercuPhoto();
+  document.getElementById('btn-supprimer').hidden = !proche;
+  document.getElementById('feuille').classList.add('ouverte');
+}
+/*#FIN:fn:ouvrirFeuille*/
+
+/*#BLOC:fn:fermerFeuille*/
+function fermerFeuille() {
+  document.getElementById('feuille').classList.remove('ouverte');
+  document.getElementById('champ-photo').value = '';
+  idEdition = null;
+  photoTemp = '';
+}
+/*#FIN:fn:fermerFeuille*/
+
+/*#BLOC:fn:lirePhoto*/
+function lirePhoto(evenement) {
+  const fichier = evenement.target.files[0];
+  if (!fichier) return;
+  const lecteur = new FileReader();
+  lecteur.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const taille = 240;
+      const cote = Math.min(image.width, image.height);
+      const x = (image.width - cote) / 2;
+      const y = (image.height - cote) / 2;
+      const canevas = document.createElement('canvas');
+      canevas.width = taille;
+      canevas.height = taille;
+      canevas.getContext('2d').drawImage(image, x, y, cote, cote, 0, 0, taille, taille);
+      photoTemp = canevas.toDataURL('image/jpeg', 0.85);
+      majApercuPhoto();
+    };
+    image.src = lecteur.result;
+  };
+  lecteur.readAsDataURL(fichier);
+}
+/*#FIN:fn:lirePhoto*/
+
+/*#BLOC:fn:sauverProche*/
+function sauverProche() {
+  const nom = document.getElementById('champ-nom').value.trim();
+  const tel = document.getElementById('champ-tel').value.trim();
+  if (!nom || !tel) {
+    afficherToast('Indique le prénom et le numéro');
+    return;
+  }
+  if (idEdition) {
+    const proche = proches.find(p => p.id === idEdition);
+    if (proche) {
+      proche.nom = nom;
+      proche.tel = tel;
+      proche.photo = photoTemp;
+    }
+  } else {
+    proches.push({ id: 'p' + Date.now(), nom: nom, tel: tel, photo: photoTemp });
+  }
+  sauverDonnees();
+  rendreGrille();
+  rendreAdmin();
+  fermerFeuille();
+  afficherToast('Enregistré');
+}
+/*#FIN:fn:sauverProche*/
+
+/*#BLOC:fn:supprimerProche*/
+function supprimerProche() {
+  if (!idEdition) return;
+  if (!confirm('Supprimer ce proche ?')) return;
+  proches = proches.filter(p => p.id !== idEdition);
+  sauverDonnees();
+  rendreGrille();
+  rendreAdmin();
+  fermerFeuille();
+  afficherToast('Supprimé');
+}
+/*#FIN:fn:supprimerProche*/
+
+/*#BLOC:fn:afficherEcran*/
+function afficherEcran(nom) {
+  const estAdmin = nom === 'admin';
+  document.getElementById('ecran-accueil').classList.toggle('actif', !estAdmin);
+  document.getElementById('ecran-reglages').classList.toggle('actif', estAdmin);
+  if (estAdmin) rendreAdmin();
+  window.scrollTo(0, 0);
+}
+/*#FIN:fn:afficherEcran*/
+
+
+/*#BLOC:fn:activerRappels*/
+async function activerRappels() {
+  if (!('Notification' in window)) {
+    afficherToast('Notifications non disponibles ici');
+    return;
+  }
+  const reponse = await Notification.requestPermission();
+  if (reponse === 'granted') {
+    reglages.actif = true;
+    sauverDonnees();
+    rendreAdmin();
+    afficherToast('Notifications activées');
+  } else {
+    afficherToast('Notifications refusées');
+  }
+}
+/*#FIN:fn:activerRappels*/
+
+/*#BLOC:fn:desactiverRappels*/
+function desactiverRappels() {
+  reglages.actif = false;
+  sauverDonnees();
+  rendreAdmin();
+  afficherToast('Notifications désactivées');
+}
+/*#FIN:fn:desactiverRappels*/
+
+
+
+/*#BLOC:fn:initialiserEvenements*/
+function initialiserEvenements() {
+  document.getElementById('btn-ajout-proche').addEventListener('click', () => ouvrirFeuille(null));
+  document.getElementById('btn-ajout-rappel').addEventListener('click', () => ouvrirFeuilleRappel(null));
+  document.getElementById('btn-annuler').addEventListener('click', fermerFeuille);
+  document.getElementById('btn-enregistrer').addEventListener('click', sauverProche);
+  document.getElementById('btn-supprimer').addEventListener('click', supprimerProche);
+  document.getElementById('champ-photo').addEventListener('change', lirePhoto);
+  document.getElementById('feuille').addEventListener('click', evenement => {
+    if (evenement.target.id === 'feuille') fermerFeuille();
+  });
+  document.getElementById('btn-rappel-annuler').addEventListener('click', fermerFeuilleRappel);
+  document.getElementById('btn-rappel-enregistrer').addEventListener('click', sauverRappel);
+  document.getElementById('btn-rappel-supprimer').addEventListener('click', supprimerRappel);
+  document.getElementById('feuille-rappel').addEventListener('click', evenement => {
+    if (evenement.target.id === 'feuille-rappel') fermerFeuilleRappel();
+  });
+  document.getElementById('btn-retour').addEventListener('click', () => afficherEcran('accueil'));
+  document.getElementById('btn-notifs').addEventListener('click', () => {
+    if (reglages.actif) {
+      desactiverRappels();
+    } else {
+      activerRappels();
+    }
+  });
+}
+/*#FIN:fn:initialiserEvenements*/
+
+/*#BLOC:fn:initialiser*/
+function initialiser() {
+  chargerDonnees();
+  rendreGrille();
+  rendreAdmin();
+  initialiserEvenements();
+  initialiserSwipe();
+  initialiserAppuiLong();
+  verifierRappels();
+  setInterval(verifierRappels, 15000);
+}
+document.addEventListener('DOMContentLoaded', initialiser);
+/*#FIN:fn:initialiser*/
+</script>
+<!-- mastercode:modules:start -->
+<script>
+if ('serviceWorker' in navigator) {
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js').catch(err=>console.error(err));
+});
+}
+</script>
+
+<style id="mastercode-signature-style">
+#mastercode-signature{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:calc(3px + env(safe-area-inset-bottom, 0px));
+  z-index:2147482000;
+  text-align:center;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:rgba(148,163,184,.55);
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+</style>
+<div id="mastercode-signature">Made by Laiche Brahim</div>
+    
+
+<style id="mastercode-native-style">
+html{
+  touch-action:manipulation;
+  overscroll-behavior:none;
+}
+body{
+  overscroll-behavior:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+input,textarea,[contenteditable="true"]{
+  -webkit-user-select:text;
+  user-select:text;
+}
+</style>
+<script>
+(function(){
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, { passive:false });
+  document.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest('input,textarea,[contenteditable="true"]')) return;
+    e.preventDefault();
+  });
+})();
+</script>
+    
+
+<script>
+(function(){
+  if(!('wakeLock' in navigator)) return;
+  var lock = null;
+  async function acquire(){
+    try{
+      lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', function(){ lock = null; });
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && !lock) acquire();
+  });
+  document.addEventListener('pointerdown', function(){ if(!lock) acquire(); }, { once:true });
+  acquire();
+})();
+</script>
+    
+
+<style id="mastercode-offline-style">
+#mastercode-offline{
+  position:fixed;
+  top:calc(8px + env(safe-area-inset-top, 0px));
+  left:50%;
+  transform:translate(-50%,-250%);
+  z-index:2147483100;
+  padding:6px 14px;
+  border-radius:999px;
+  background:rgba(15,23,42,.94);
+  border:1px solid rgba(250,204,21,.35);
+  color:#fde68a;
+  font:600 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.04em;
+  pointer-events:none;
+  transition:transform .3s ease;
+}
+#mastercode-offline.show{
+  transform:translate(-50%,0);
+}
+</style>
+<div id="mastercode-offline">Hors ligne</div>
+<script>
+(function(){
+  var el = document.getElementById('mastercode-offline');
+  if(!el) return;
+  function beep(notes){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+      var t0 = ctx.currentTime + .01;
+      notes.forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var t = t0 + i * .11;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(.08, t + .015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + .2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + .22);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', function(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+    }catch(e){}
+  }, { once:true });
+  var last = navigator.onLine;
+  function sync(){
+    var off = !navigator.onLine;
+    el.classList.toggle('show', off);
+    if(navigator.onLine !== last){
+      last = navigator.onLine;
+      beep(off ? [440, 330] : [660, 880]);
+    }
+  }
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
+  sync();
+})();
+</script>
+    
+
+<script>
+(function(){
+  if(!navigator.vibrate) return;
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('button,[role="button"],a,input[type="button"],input[type="submit"]') : null;
+    if(t) navigator.vibrate(8);
+  }, true);
+})();
+</script>
+    
+
+<script>
+(function(){
+  var DARK = '#171717';
+  var LIGHT = '#ffffff';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(){
+    var tag = document.querySelector('meta[name="theme-color"]');
+    if(!tag){
+      tag = document.createElement('meta');
+      tag.setAttribute('name', 'theme-color');
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute('content', mq.matches ? DARK : LIGHT);
+  }
+  apply();
+  if(mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+    
+
+<style id="mastercode-install-style">
+#mastercode-install{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index:2147483000;
+  width:auto;
+  max-width:460px;
+  margin:0 auto;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#mastercode-install[hidden],
+#mastercode-install-panel[hidden]{
+  display:none!important;
+}
+#mastercode-install-button{
+  width:100%;
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  padding:13px 20px;
+  border:1px solid rgba(255,224,155,.5);
+  border-radius:17px;
+  color:#17130a;
+  background:linear-gradient(135deg,#f5d88f 0%,#e8b84c 48%,#d6a23a 100%);
+  box-shadow:0 9px 30px rgba(0,0,0,.3),0 0 24px rgba(232,184,76,.16);
+  font-size:13px;
+  font-weight:850;
+  letter-spacing:.045em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease,filter .15s ease;
+}
+#mastercode-install-button:active{
+  transform:scale(.98);
+  filter:brightness(.95);
+}
+#mastercode-install-button svg{
+  width:21px;
+  height:21px;
+  flex-shrink:0;
+}
+#mastercode-install-panel{
+  margin-bottom:10px;
+  padding:17px;
+  color:#f8fafc;
+  background:rgba(17,19,25,.97);
+  border:1px solid rgba(232,184,76,.3);
+  border-radius:18px;
+  box-shadow:0 14px 45px rgba(0,0,0,.48);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#mastercode-install-panel .mc-install-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  color:#f3d58f;
+  font-size:14px;
+  font-weight:850;
+}
+#mastercode-install-panel .mc-install-close{
+  width:30px;
+  height:30px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.06);
+  font-size:19px;
+  cursor:pointer;
+}
+#mastercode-install-panel .mc-install-step{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin-top:12px;
+  color:#cbd5e1;
+  font-size:12px;
+  line-height:1.55;
+}
+#mastercode-install-panel .mc-install-number{
+  width:25px;
+  height:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  border-radius:8px;
+  color:#e8b84c;
+  background:rgba(232,184,76,.12);
+  font-size:11px;
+  font-weight:900;
+}
+#mastercode-install-panel strong{
+  color:#fff;
+}
+#mastercode-install-panel .mc-install-note{
+  margin-top:13px;
+  padding-top:11px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#94a3b8;
+  font-size:10px;
+  line-height:1.5;
+}
+@media(min-width:700px){
+  #mastercode-install{
+    bottom:24px;
+  }
+}
+</style>
+
+<div id="mastercode-install" hidden>
+  <div id="mastercode-install-panel" hidden>
+    <div class="mc-install-title">
+      <span>Installer sur votre téléphone</span>
+      <button type="button" class="mc-install-close" id="mastercode-install-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">1</span>
+      <span>Appuyez sur le bouton <strong>Partager</strong> de Safari.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">2</span>
+      <span>Faites défiler les options et choisissez <strong>Sur l’écran d’accueil</strong>.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">3</span>
+      <span>Appuyez sur <strong>Ajouter</strong> pour installer l’application.</span>
+    </div>
+    <div class="mc-install-note">L’application sera accessible directement depuis l’écran d’accueil de votre iPhone.</div>
+  </div>
+
+  <button type="button" id="mastercode-install-button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>
+    </svg>
+    <span>INSTALLER L’APPLICATION</span>
+  </button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const root = document.getElementById('mastercode-install');
+  const button = document.getElementById('mastercode-install-button');
+  const panel = document.getElementById('mastercode-install-panel');
+  const close = document.getElementById('mastercode-install-close');
+
+  if(!root || !button || !panel) return;
+
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if(standalone) return;
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let deferredPrompt = null;
+
+  if(isIOS){
+    root.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    root.hidden = false;
+    panel.hidden = true;
+  });
+
+  button.addEventListener('click', async function(){
+    if(deferredPrompt){
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+
+      try{
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+
+        if(result && result.outcome === 'accepted'){
+          root.hidden = true;
+          panel.hidden = true;
+        }
+      }catch(error){
+        console.error('Installation PWA:', error);
+      }
+      return;
+    }
+
+    if(isIOS){
+      panel.hidden = !panel.hidden;
+    }
+  });
+
+  if(close){
+    close.addEventListener('click', function(){
+      panel.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', function(){
+    root.hidden = true;
+    panel.hidden = true;
+    deferredPrompt = null;
+  });
+})();
+</script>
+    
+</body>
+</html>
